@@ -32,10 +32,11 @@ Restart after changing the setting.
          [<dimension>]
 ```
 
-The probe center comes from the dimension's current global spawn: `level.dat` for the
-Overworld, `WorldSpawnData` for other dimensions. After `/betterspawn worldspawn global`,
-the next `gotodim` run uses the new center immediately. Use `center_x`/`center_z` in
-`--params` to override it for a single test.
+If the template sets `allow_position_overwrite: true` in `parameters`, the probe position
+comes from the dimension's current global spawn: `level.dat` for the Overworld,
+`WorldSpawnData` for other dimensions. After `/betterspawn worldspawn global`, the next
+`gotodim` run uses the new position immediately. Without the flag the template position
+is used. Either way, position keys in `--params` override it for a single test.
 
 Modes:
 

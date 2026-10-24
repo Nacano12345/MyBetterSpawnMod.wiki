@@ -116,11 +116,16 @@ Runs the search without persisting a spawn.
          [<dimension>]
 ```
 
-The probe center defaults to the dimension's current global spawn. The Overworld reads
-the spawn from `level.dat`; other dimensions read `WorldSpawnData`. This means changing
-the spawn with `/betterspawn worldspawn global` takes effect immediately in `gotodim`.
-Pass `center_x`/`center_z` in `--params` to test from a different center, for example
-`--params {"center_x":0,"center_z":0}`. Methods such as `fixed` ignore the center by design.
+A template can opt in to following the dimension's current global spawn by setting
+`allow_position_overwrite: true` in its `parameters`. The Overworld reads the spawn from
+`level.dat`; other dimensions read `WorldSpawnData`. With that flag, changing the spawn
+with `/betterspawn worldspawn global` takes effect immediately in `gotodim`: search
+methods receive the new `center_x`/`center_z`, while `fixed`/`platform` receive the new
+coordinates. Without the flag the template's own position is used. All built-in vanilla
+templates set it to `true`.
+
+Pass position parameters in `--params` to override the template for one run, for example
+`--params {"center_x":0,"center_z":0}`. For `fixed`/`platform`, pass `x`/`y`/`z`.
 
 Modes:
 
