@@ -185,3 +185,8 @@ A copyable example is in the repository at `docs/cave_template.json`. Change its
 ```
 
 `--params` merges into the template's current parameters for that run only.
+
+By default the probe starts from the dimension's current global spawn (Overworld:
+`level.dat`; other dimensions: `WorldSpawnData`). After `/betterspawn worldspawn global`,
+`gotodim` uses the new center immediately. Add `center_x`/`center_z` to `--params` to test
+a different center, for example `{"center_x":0,"center_z":0}`.

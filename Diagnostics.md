@@ -32,6 +32,11 @@ Restart after changing the setting.
          [<dimension>]
 ```
 
+The probe center comes from the dimension's current global spawn: `level.dat` for the
+Overworld, `WorldSpawnData` for other dimensions. After `/betterspawn worldspawn global`,
+the next `gotodim` run uses the new center immediately. Use `center_x`/`center_z` in
+`--params` to override it for a single test.
+
 Modes:
 
 - `simulate`: print the result only; default and permission 0.

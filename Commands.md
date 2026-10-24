@@ -116,6 +116,12 @@ Runs the search without persisting a spawn.
          [<dimension>]
 ```
 
+The probe center defaults to the dimension's current global spawn. The Overworld reads
+the spawn from `level.dat`; other dimensions read `WorldSpawnData`. This means changing
+the spawn with `/betterspawn worldspawn global` takes effect immediately in `gotodim`.
+Pass `center_x`/`center_z` in `--params` to test from a different center, for example
+`--params {"center_x":0,"center_z":0}`. Methods such as `fixed` ignore the center by design.
+
 Modes:
 
 - `simulate` (default): resolves and prints, does not persist or move the player.
