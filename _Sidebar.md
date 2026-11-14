@@ -9,3 +9,4 @@
 - [Diagnostics](Diagnostics)
 - [Building](Building)
 - [Architecture](Architecture)
+- [Changelog](Changelog)

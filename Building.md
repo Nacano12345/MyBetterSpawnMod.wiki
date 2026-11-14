@@ -5,29 +5,38 @@
 - JDK 21
 - Gradle wrapper (included)
 
-## Build
+## Build all versions
 
 ```bash
-./gradlew build
+./gradlew buildAll
 ```
 
 Output:
 
 ```text
-build/libs/betterspawn-1.0.0.jar
+versions/1.21.1/build/libs/betterspawn-1.2.0+1.21.1.jar
+versions/1.21.4/build/libs/betterspawn-1.2.0+1.21.4.jar
+versions/1.21.11/build/libs/betterspawn-1.2.0+1.21.11.jar
 ```
 
-The project uses NeoForge ModDevGradle. The Gradle toolchain will resolve JDK 21 if the
-local JDK is missing.
+The project uses a shared `common` source set plus three NeoForge ModDevGradle version
+subprojects. The Gradle toolchain will resolve JDK 21 if the local JDK is missing.
+
+Build one version:
+
+```bash
+./gradlew :versions:1.21.1:build
+```
 
 ## Run
 
 ```bash
-./gradlew runClient
-./gradlew runServer
+./gradlew :versions:1.21.11:runClient
+./gradlew :versions:1.21.11:runServer
 ```
 
-The default game directory is `run/`.
+The default game directory is `run/<version>/`. `-PgameDir` overrides it for every
+version subproject.
 
 ## Running on a native filesystem
 
@@ -43,7 +52,7 @@ Use a game directory on a native filesystem (for example btrfs/ext4):
 
 ```bash
 cp -a run /home/<user>/BetterSpawn-run
-./gradlew runClient -PgameDir=/home/<user>/BetterSpawn-run
+./gradlew :versions:1.21.11:runClient -PgameDir=/home/<user>/BetterSpawn-run
 ```
 
 `-PgameDir` applies to both `runClient` and `runServer`; the build output stays in the
@@ -58,11 +67,12 @@ affected.
 The MDK run config includes:
 
 ```bash
-./gradlew runData
+./gradlew :versions:1.21.11:runData
 ```
 
-The generated resources go to `src/generated/resources`.
+The generated resources go to that version project's `src/generated/resources`.
 
 ## CI
 
-The GitHub Actions workflow runs `./gradlew build` on pushes and pull requests.
+The GitHub Actions workflow runs `./gradlew buildAll` on pushes and pull requests.
+Release tags build all supported versions and attach every jar to one GitHub Release.

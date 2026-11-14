@@ -1,12 +1,26 @@
 # Architecture
 
+## Project layout
+
+```text
+common/src/main/java        Shared code compiled for every Minecraft version
+common/src/main/resources   Shared assets, datapack defaults, license
+common/src/main/templates   Shared neoforge.mods.toml template
+versions/1.21.1             NeoForge 21.1 differences
+versions/1.21.4             NeoForge 21.4 differences
+versions/1.21.11            NeoForge 21.11 differences
+```
+
+`./gradlew buildAll` builds all version jars. Each version subproject compiles the shared
+`common` source set plus its own API-specific source set.
+
 ## Package layout
 
 ```text
 com.proto781m.betterspawn
   api/        SpawnMethod, SpawnContext, ResolveResult, SearchTrace, registry
-  command/    worldspawn, spawnpoint, gotodim
-  data/       WorldSpawnData, PlayerSpawnData, SpawnPoint, slots
+  command/    worldspawn, spawnpoint, gotodim, offline, shared command builders
+  data/       WorldSpawnData, PlayerSpawnData, OfflinePlayerData, SpawnPoint, slots
   event/      command registration, respawn interception, spawn-slot mirroring
   logic/      SpawnPointResolver, DimensionSpawnInitializer, VerifyTaskManager,
               CreateWorldSpawnSelection
@@ -27,7 +41,7 @@ Stored as `betterspawn_world_spawn` in the Overworld's `DataStorage`.
 - one `SpawnPoint` per dimension
 - `version` for migration
 - `spawn_dimension` for the experimental first-join dimension
-- Overworld spawn is mirrored to `level.dat` through `ServerLevel#setDefaultSpawnPos`
+- Overworld spawn is mirrored to `level.dat` through the version-specific server spawn API
 
 Legacy data version `0` is migrated. If the Overworld `level.dat` spawn differs from the
 old stored value (for example after vanilla `/setworldspawn`), that value is preserved and
@@ -46,7 +60,11 @@ Contents:
 - `initialDimensionApplied`: first-join marker
 
 Bed and anchor slots record the anchor block position and are validated on respawn.
-Command slots record an exact feet position.
+Command slots record an exact feet position; `commandSpawnMode` controls whether that
+position is used directly, searched nearby, or resolved through the dimension template.
+
+`OfflinePlayerData` reads the same structure from `playerdata/<uuid>.dat`; it preserves the
+whole player-data compound and writes atomically. Online players are rejected.
 
 ## Respawn chain
 
@@ -68,7 +86,7 @@ in `PlayerRespawnPositionEvent`.
 - **`ServerStartedEvent`**: levels exist and spawn chunks are prepared, but players have not
   joined. Missing dimension spawns are resolved and legacy data is migrated.
 - **`PlayerRespawnPositionEvent`**: applies the respawn chain and constructs the
-  `DimensionTransition`.
+  version-specific teleport transition (`DimensionTransition` / `TeleportTransition`).
 - **`PlayerSetSpawnEvent`**: mirrors vanilla `/spawnpoint`, bed and anchor interactions into
   the mod's slots.
 - **`PlayerLoggedInEvent`**: applies the experimental initial spawn dimension once.
@@ -108,5 +126,9 @@ elapsed time, sample count, max radius, status and warnings.
   vanilla and other mods that call `setRespawnPosition`.
 - The only common Mixin is the client-only create-world screen injection; it adds the
   spawn-dimension button to the More tab.
+- Vanilla command overrides use Brigadier's same-node merging instead of Mixins; the
+  vanilla argument nodes are reused and their executors replaced.
+- Offline player editing bypasses live player objects and edits the persisted player-data
+  NBT, so it works after a player has logged out.
 - The template registry is held in a volatile immutable map, so datapack reloads are safe
   to read while resolving.

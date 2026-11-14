@@ -106,6 +106,63 @@ Requires permission level 2.
 Command/bed/anchor slots are per-player and can point to a different dimension than the
 death dimension. They are validated again on respawn.
 
+## `/betterspawn offline`
+
+Edits spawn data stored in an offline player's `playerdata/<uuid>.dat`.
+
+Requires permission level 2.
+
+```text
+/betterspawn offline list
+/betterspawn offline <player> query
+
+/betterspawn offline <player> worldspawn [<pos>] [<angle>] [<dimension>]
+/betterspawn offline <player> worldspawn clear [<dimension>]
+
+/betterspawn offline <player> spawnpoint set [<pos>] [<angle>] [<dimension>]
+/betterspawn offline <player> spawnpoint bed [<pos>] [<angle>] [<dimension>]
+/betterspawn offline <player> spawnpoint anchor [<pos>] [<angle>] [<dimension>]
+/betterspawn offline <player> spawnpoint clear [command|bed|anchor|all]
+```
+
+- `<player>` accepts a recorded player name or UUID.
+- Suggestions enumerate player-data files that already contain a BetterSpawn record.
+  Manual names/UUIDs are also accepted if a player-data file exists.
+- `worldspawn` edits the player's personal dimension spawn.
+- `spawnpoint` edits command, bed, or anchor slots.
+- Online players are rejected; use the normal online commands for them.
+- The full player-data compound is preserved; the modified file is written atomically.
+
+## Vanilla command overrides
+
+Set `experimental.overrideVanillaCommands = true` and restart. The mod then registers
+vanilla-compatible `/spawnpoint` and `/setworldspawn` roots:
+
+```text
+/setworldspawn [<pos>] [<angle>] [<dimension>]
+/spawnpoint <targets> [<pos>] [<angle>] [<dimension>]
+```
+
+On 1.21.11 the vanilla `rotation` form is also accepted:
+
+```text
+/setworldspawn <pos> <yaw> <pitch> <dimension>
+/spawnpoint <targets> <pos> <yaw> <pitch> <dimension>
+```
+
+The optional trailing `<dimension>` is a BetterSpawn extension. `overrideVanillaCommands`
+is disabled by default.
+
+## Command spawn mode
+
+The `general.commandSpawnMode` config controls how a command slot becomes a respawn point:
+
+- `DEFAULT`: exact position
+- `BED_ANCHOR`: small safe search
+- `WORLDSPAWN`: dimension spawn-template search centered on the command position
+
+See [Configuration](Configuration#command-spawn-modes).
+
 ## `/gotodim`
 
 Runs the search without persisting a spawn.
@@ -162,5 +219,6 @@ controlled by `debug.enableGotoDim`.
 |---|---|
 | `worldspawn ...` | 2 |
 | `spawnpoint ...` | 2 |
+| `offline ...` | 2 |
 | `/gotodim ... simulate` | 0 |
 | `/gotodim ... teleport/verify` | 2 |
